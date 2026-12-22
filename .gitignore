@@ -1,0 +1,6 @@
+node_modules/
+tests/.tmp-*
+# Data from versions that kept it in the code folder; setup moves it to ~/.x-article-monitor.
+.env*
+state/
+work/

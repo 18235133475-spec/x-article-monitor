@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X 文章监测 · 设置</title>
+<style>
+  :root { --bg: #f6f5f2; --card: #fff; --text: #1f1f1d; --muted: #6b6a66; --line: #e3e1db; --accent: #2f6f5e; --ok: #2f7a3e; --bad: #b3261e; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1b1a; --card: #252524; --text: #ecebe7; --muted: #a3a19b; --line: #3a3936; --accent: #7cc4ad; --ok: #7fcf8f; --bad: #f2a29b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+  h2 { font-size: 17px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+  .state { font-size: 13px; font-weight: normal; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .state.on { color: var(--ok); }
+  .what { color: var(--muted); margin: 6px 0 12px; }
+  ol { padding-left: 1.3em; margin: 8px 0 12px; }
+  li { margin: 4px 0; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], input[type=password], input[type=email] { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--card); cursor: pointer; margin: 10px 8px 0 0; }
+  button.plain { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .msg { margin-top: 10px; font-size: 14px; min-height: 1em; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
+  details { margin-top: 12px; } summary { cursor: pointer; color: var(--accent); }
+  a { color: var(--accent); }
+  code { font-size: 13px; padding: 1px 5px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
+  footer { text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>X 文章监测 · 设置</h1>
+  <p class="lead">按需要开启，用不到的跳过就行。填写的信息只保存在这台电脑上，不会发到对话里。</p>
+  <p class="msg bad" id="m-global" hidden></p>
+
+  <section>
+    <h2>① 基础：Substack 专栏 <span class="state" id="s-basic"></span></h2>
+    <p class="what">默认可用，不用填写。抓 Substack 专栏的公开文章，由你正在用的 Agent 翻译，在这台电脑上生成中文 PDF。</p>
+    <p class="hint">PDF 存放位置：<code id="pdf-folder"></code></p>
+  </section>
+
+  <section>
+    <h2>② 抓 X 作者的文章 <span class="state" id="s-x"></span></h2>
+    <p class="what">X 的长文要登录才能看。用你自己的 X 账号登录一次就行，之后登录失效了再来点一次。</p>
+    <button id="login-x">打开 X 登录窗口</button>
+    <div class="hint">会弹出一个新的浏览器窗口（没看到的话看看程序坞或任务栏），在里面正常登录 X，包括验证码，10 分钟内完成即可。登录成功后窗口自动关闭。“使用 Google 继续”在这个窗口里可能被拦，请改用邮箱或用户名加密码登录。</div>
+    <div class="msg" id="m-x"></div>
+    <details>
+      <summary>窗口登录不成功？改为手动填写</summary>
+      <ol>
+        <li>用 Chrome 打开 <a href="https://x.com" target="_blank" rel="noreferrer">x.com</a>，确认已经登录。</li>
+        <li>在页面空白处点右键，选<b>检查</b>（Inspect），打开开发者工具。</li>
+        <li>点开发者工具顶部的 <b>Application</b>（应用）；没看到就先点 <code>&gt;&gt;</code> 再找。</li>
+        <li>左侧展开 <b>Storage（存储）→ Cookies</b>，点 <b>https://x.com</b>。</li>
+        <li>在列表里找到 <code>auth_token</code> 和 <code>ct0</code> 两行，分别双击 <b>Value（值）</b> 一栏，全选复制，粘贴到下面。</li>
+      </ol>
+      <label for="X_AUTH_TOKEN">auth_token</label>
+      <input type="password" id="X_AUTH_TOKEN" autocomplete="off" placeholder="40 位字母和数字">
+      <label for="X_CT0">ct0</label>
+      <input type="password" id="X_CT0" autocomplete="off" placeholder="一长串字母和数字">
+      <button data-save="X_AUTH_TOKEN,X_CT0" data-msg="m-x-manual">保存登录信息</button>
+      <div class="msg" id="m-x-manual"></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>③ 发到邮箱 <span class="state" id="s-mail"></span></h2>
+    <p class="what">做好的 PDF 自动发到你的邮箱。用免费的 Resend 发信服务，注册一次大约两分钟。</p>
+    <ol>
+      <li>打开 <a href="https://resend.com/signup" target="_blank" rel="noreferrer">resend.com</a> 注册。<b>用你想收信的邮箱注册</b>，免费版只能发到这个邮箱。</li>
+      <li>登录后如果提示添加域名（Add Domain），直接跳过，不需要。点左侧 <b>API Keys</b> → <b>Create API Key</b>，名字随便填，权限选 <b>Sending access</b>，点 <b>Add</b>。</li>
+      <li>复制出现的密钥（以 <code>re_</code> 开头，只显示一次），粘贴到下面。</li>
+    </ol>
+    <label for="RESEND_API_KEY">Resend 密钥</label>
+    <input type="password" id="RESEND_API_KEY" autocomplete="off" placeholder="re_ 开头">
+    <div class="hint" id="h-resend"></div>
+    <label for="MAIL_TO">收件邮箱</label>
+    <input type="email" id="MAIL_TO" autocomplete="off" placeholder="和注册 Resend 的邮箱一样">
+    <div class="hint" id="h-mail"></div>
+    <button data-save="RESEND_API_KEY,MAIL_TO" data-msg="m-mail">保存发信设置</button>
+    <button class="plain" id="test-mail">发送测试邮件</button>
+    <div class="msg" id="m-mail"></div>
+  </section>
+
+  <section>
+    <h2>④ 每天自动检查新文章 <span class="state" id="s-daily"></span></h2>
+    <p class="what">每天早上 8:47 自动检查你关注的 X 作者，有新文章就翻译、出 PDF、发邮件。电脑当时没开，就在开机登录后补上。需要先开好 ② 和 ③。</p>
+    <div id="daily-mac">
+      <p>自动检查时没有 Agent 在旁边，所以翻译交给两个命令行程序：Codex 初译，Gemini 审核定稿。请先装好并登录：</p>
+      <ol>
+        <li><b>Codex 命令行</b>（要有 ChatGPT 账号）：按 <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noreferrer">官方说明</a> 安装，在终端运行一次 <code>codex</code> 登录。<span id="c-codex" class="hint"></span></li>
+        <li><b>Gemini 命令行 agy</b>（要有 Google 账号）：按 <a href="https://antigravity.google/docs/cli/install" target="_blank" rel="noreferrer">官方说明</a> 安装，在终端运行一次 <code>agy</code> 用 Google 账号登录。<span id="c-gemini" class="hint"></span></li>
+      </ol>
+      <p class="hint">这里只能看出装没装好，看不出登没登录，装好后别忘了各自登录一次。装好后点“重新检查”；还是显示没找到的话，请让 Agent 重新打开设置页。</p>
+      <button class="plain" id="recheck">重新检查</button>
+      <p class="hint" id="daily-need"></p>
+      <p class="hint">有几台电脑时，只在其中一台开启，否则同一篇文章可能收到两封。</p>
+      <button id="daily-on">开启每天自动检查</button>
+      <button class="plain" id="daily-off">关闭每天自动检查</button>
+      <div class="msg" id="m-daily"></div>
+      <details>
+        <summary>可选：备份监测记录（换电脑时用，多数人不用填）</summary>
+        <p class="hint">监测记录写着关注了哪些作者、哪些文章已经发过。换电脑或记录丢失时，可以从这个仓库取回，避免重复发送旧文章。填一个<b>你自己的私有</b> Git 仓库地址，这台电脑要有推送权限。</p>
+        <label for="XAM_BACKUP_REPO">备份仓库地址</label>
+        <input type="text" id="XAM_BACKUP_REPO" autocomplete="off" placeholder="https://github.com/你的名字/私有仓库.git">
+        <div class="hint" id="h-backup"></div>
+        <button data-save="XAM_BACKUP_REPO" data-msg="m-backup">保存备份地址</button>
+        <div class="msg" id="m-backup"></div>
+      </details>
+    </div>
+    <p id="daily-other" class="hint" hidden>每天自动检查目前只支持 Mac。其他电脑上可以随时让 Agent “检查一下有没有新文章”。</p>
+  </section>
+
+  <footer>
+    <p class="hint">每一块填完都要点它自己的保存按钮。</p>
+    <button id="done">完成并关闭设置</button>
+    <div class="msg" id="m-done"></div>
+  </footer>
+</main>
+<script>
+const token = location.pathname.slice(1);
+const $ = (id) => document.getElementById(id);
+let current = null, lost = false;
+const dirty = new Set();
+document.querySelectorAll('input').forEach((el) => el.addEventListener('input', () => dirty.add(el.id)));
+
+function closed() {
+  lost = true;
+  $('m-global').hidden = false;
+  $('m-global').textContent = '设置程序已经关闭（30 分钟没有操作会自动关闭）。请让 Agent 重新打开设置页。';
+  document.querySelectorAll('button, input').forEach((b) => { b.disabled = true; });
+}
+async function call(url, body = {}) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'X-Token': token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error();
+    return await r.json();
+  } catch (_) { closed(); return { ok: false, error: '' }; }
+}
+function show(id, r, okText) {
+  if (lost) return;
+  const el = $(id);
+  el.className = 'msg ' + (r.ok ? 'ok' : r.wait ? '' : 'bad');
+  el.textContent = r.ok ? (r.note || okText) : r.error;
+}
+function mark(id, on, offText = '未开启') {
+  $(id).textContent = on ? '已开启' : offText;
+  $(id).classList.toggle('on', on);
+}
+const filled = (k) => current && current.filled[k];
+async function refresh() {
+  const r = await call('/status');
+  if (!r.ok) return;
+  const s = current = r.status;
+  $('pdf-folder').textContent = s.pdf_folder;
+  mark('s-basic', s.levels.basic, '还没装好，请让 Agent 运行安装');
+  mark('s-x', s.levels.x);
+  mark('s-mail', s.levels.mail);
+  mark('s-daily', s.levels.daily);
+  $('login-x').textContent = s.levels.x ? '重新登录 X' : '打开 X 登录窗口';
+  $('h-resend').textContent = filled('RESEND_API_KEY') ? '已经填过。留空就保持不变，要换再粘贴新的。' : '';
+  $('h-mail').textContent = r.mail_to ? `已保存：${r.mail_to}。留空就保持不变。` : '';
+  $('h-backup').textContent = r.backup_repo ? `已保存：${r.backup_repo}` : '';
+  $('test-mail').disabled = !s.levels.mail;
+  $('c-codex').textContent = s.installed.codex_cli ? '（已找到）' : '（还没找到）';
+  $('c-gemini').textContent = s.installed.gemini_cli ? '（已找到）' : '（还没找到）';
+  const need = [!s.levels.x && '开启 ②', !s.levels.mail && '开启 ③', !s.installed.codex_cli && '装好 Codex 命令行', !s.installed.gemini_cli && '装好 Gemini 命令行'].filter(Boolean);
+  $('daily-need').textContent = !s.levels.daily && need.length ? `开启前还要：${need.join('、')}。` : '';
+  $('daily-on').hidden = s.levels.daily; $('daily-off').hidden = !s.daily_job;
+  $('daily-on').disabled = need.length > 0;
+  const mac = r.platform === 'darwin';
+  $('daily-mac').hidden = !mac; $('daily-other').hidden = mac;
+}
+document.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', async () => {
+  const keys = b.dataset.save.split(',');
+  const values = Object.fromEntries(keys.map((k) => [k, $(k).value]));
+  if (Object.values(values).every((v) => !v.trim())) return show(b.dataset.msg, { ok: false, error: '还没有填写。' });
+  b.disabled = true;
+  const r = await call('/save', { values });
+  b.disabled = false;
+  if (!r.ok) return show(b.dataset.msg, r);
+  keys.forEach((k) => { dirty.delete(k); if ($(k).type === 'password') $(k).value = ''; });
+  await refresh();
+  if (b.dataset.msg === 'm-mail' && !current.levels.mail) {
+    return show('m-mail', { ok: true, note: `已保存。还差${filled('RESEND_API_KEY') ? '收件邮箱' : ' Resend 密钥'}，填好再保存。` });
+  }
+  show(b.dataset.msg, r, '已保存。');
+}));
+$('login-x').addEventListener('click', async (e) => {
+  e.target.disabled = true;
+  const text = e.target.textContent;
+  e.target.textContent = '等待登录中…';
+  show('m-x', { wait: true, error: '登录窗口已打开，请在那个窗口里登录 X。' });
+  const r = await call('/login-x');
+  e.target.disabled = false;
+  e.target.textContent = text;
+  show('m-x', r, '已登录，X 作者的文章可以抓了。');
+  refresh();
+});
+$('test-mail').addEventListener('click', async (e) => {
+  if (dirty.has('RESEND_API_KEY') || dirty.has('MAIL_TO')) return show('m-mail', { ok: false, error: '刚改的内容还没保存，先点“保存发信设置”。' });
+  e.target.disabled = true;
+  e.target.textContent = '发送中…';
+  show('m-mail', { wait: true, error: '正在发送测试邮件…' });
+  const r = await call('/test-mail');
+  e.target.disabled = false;
+  e.target.textContent = '发送测试邮件';
+  show('m-mail', r, `测试邮件已发出，发件人是 X Articles。去邮箱看看，没看到就查一下垃圾邮件。`);
+});
+$('recheck').addEventListener('click', refresh);
+for (const [id, on] of [['daily-on', true], ['daily-off', false]]) {
+  $(id).addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    const r = await call('/schedule', { on });
+    e.target.disabled = false;
+    show('m-daily', r, on ? '已开启，每天 8:47 自动检查。' : '已关闭每天自动检查。');
+    refresh();
+  });
+}
+const names = { X_AUTH_TOKEN: '②', X_CT0: '②', RESEND_API_KEY: '③', MAIL_TO: '③', XAM_BACKUP_REPO: '④ 的备份地址' };
+$('done').addEventListener('click', async () => {
+  const left = [...new Set([...dirty].filter((k) => $(k).value.trim()).map((k) => names[k]))];
+  if (left.length) return show('m-done', { ok: false, error: `${left.join('、')} 里填了内容但还没点保存。` });
+  const r = await call('/done');
+  if (!r.ok) return;
+  show('m-done', r, '设置完成，可以关掉这个页面，回到 Agent 继续。');
+  document.querySelectorAll('button, input').forEach((b) => { b.disabled = true; });
+});
+refresh();
+</script>
+</body>
+</html>
